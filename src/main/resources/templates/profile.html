@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head(${pageTitle})}"></head>
+
+<body>
+  <div class="appContainer">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="mainContent">
+      <header class="profilePageHeader">
+        <a href="javascript:history.back()" class="backBtn"><i data-lucide="arrow-left"></i></a>
+        <div class="profilePageHeaderInfo">
+          <h1 th:text="${profileUser.displayName}"></h1>
+          <span th:text="${postCount} + ' Posts'"></span>
+        </div>
+      </header>
+      <div class="profileBanner"
+        th:style="${profileUser.bannerUrl != null} ? 'background-image: url(' + ${profileUser.bannerUrl} + ')' : ''">
+      </div>
+      <div class="profileInfo">
+        <div class="profileTop">
+          <img class="profileAvatar"
+            th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + profileUser.username}" alt="Avatar">
+          <div th:if="${!isOwnProfile}" class="profileActions">
+            <button class="profileActionBtn"><i data-lucide="more-horizontal"></i></button>
+            <button class="profileActionBtn"><i data-lucide="mail"></i></button>
+            <button class="profileActionBtn"><i data-lucide="bell"></i></button>
+            <form th:action="@{'/' + ${profileUser.username} + '/follow'}" method="post">
+              <button type="submit" class="followBtn" th:classappend="${isFollowing} ? 'following' : ''">
+                <span th:text="${isFollowing} ? 'Following' : 'Follow'"></span>
+              </button>
+            </form>
+          </div>
+          <div th:if="${isOwnProfile}" class="profileActions">
+            <a th:href="@{/settings}" class="editProfileBtn">Edit Profile</a>
+          </div>
+        </div>
+        <div class="profileDetails">
+          <h2 class="profileDisplayName">
+            <span th:text="${profileUser.displayName}"></span>
+            <i data-lucide="badge-check" class="verifiedBadge" th:if="${profileUser.verified}"></i>
+          </h2>
+          <span class="profileUsername" th:text="'@' + ${profileUser.username}"></span>
+          <p th:if="${profileUser.bio}" class="profileBio" th:text="${profileUser.bio}"></p>
+          <div class="profileMeta">
+            <span th:if="${profileUser.location}" class="profileMetaItem"><i data-lucide="map-pin"></i> <span
+                th:text="${profileUser.location}"></span></span>
+            <span th:if="${profileUser.website}" class="profileMetaItem"><i data-lucide="link"></i> <a
+                th:href="${profileUser.website}" target="_blank" th:text="${profileUser.website}"></a></span>
+            <span class="profileMetaItem"><i data-lucide="calendar"></i> <span
+                th:text="'Joined ' + ${#temporals.format(profileUser.createdAt, 'MMMM yyyy')}"></span></span>
+          </div>
+          <div class="profileStats">
+            <a th:href="@{'/' + ${profileUser.username} + '/following'}" class="profileStat"><strong
+                th:text="${profileUser.followingCount}"></strong> Following</a>
+            <a th:href="@{'/' + ${profileUser.username} + '/followers'}" class="profileStat"><strong
+                th:text="${profileUser.followerCount}"></strong> Followers</a>
+          </div>
+        </div>
+      </div>
+      <div class="profileTabs">
+        <a th:href="@{'/' + ${profileUser.username}}" class="profileTab"
+          th:classappend="${activeTab == 'posts'} ? 'active' : ''">Posts</a>
+        <a th:href="@{'/' + ${profileUser.username} + '?tab=replies'}" class="profileTab"
+          th:classappend="${activeTab == 'replies'} ? 'active' : ''">Replies</a>
+        <a th:href="@{'/' + ${profileUser.username} + '?tab=highlights'}" class="profileTab">Highlights</a>
+        <a th:href="@{'/' + ${profileUser.username} + '?tab=media'}" class="profileTab">Media</a>
+        <a th:href="@{'/' + ${profileUser.username} + '?tab=likes'}" class="profileTab">Likes</a>
+      </div>
+      <div class="feed">
+        <div th:if="${#lists.isEmpty(posts)}" class="emptyState">
+          <h3 th:text="${activeTab == 'replies'} ? 'No Replies Yet' : 'No Posts Yet'"></h3>
+          <p th:if="${isOwnProfile}">When You Post, It'll Show Up Here.</p>
+        </div>
+        <th:block th:each="post : ${posts}">
+          <article class="postCard">
+            <div class="postMain">
+              <a th:href="@{'/' + ${post.user.username}}" class="postAvatarLink">
+                <img class="postAvatar"
+                  th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + post.user.username}" alt="Avatar">
+              </a>
+              <div class="postBody">
+                <div class="postHeader">
+                  <a th:href="@{'/' + ${post.user.username}}" class="postAuthor">
+                    <span class="authorName" th:text="${post.user.displayName}"></span>
+                    <i data-lucide="badge-check" class="verifiedBadge" th:if="${post.user.verified}"></i>
+                    <span class="authorHandle" th:text="'@' + ${post.user.username}"></span>
+                    <span class="dotSep">·</span>
+                    <span class="postTime" th:text="${#temporals.format(post.createdAt, 'MMM d')}"></span>
+                  </a>
+                  <button class="moreBtn"><i data-lucide="more-horizontal"></i></button>
+                </div>
+                <a th:href="@{'/post/' + ${post.id}}" class="postTextLink">
+                  <p class="postText" th:text="${post.content}"></p>
+                </a>
+                <div class="postActions">
+                  <a th:href="@{'/post/' + ${post.id}}" class="actionBtn actionReply">
+                    <div class="actionIcon"><i data-lucide="message-circle"></i></div>
+                    <span th:text="${post.replyCount > 0 ? post.replyCount : ''}"></span>
+                  </a>
+                  <form th:action="@{'/post/' + ${post.id} + '/repost'}" method="post" class="actionForm">
+                    <button type="submit" class="actionBtn actionRepost">
+                      <div class="actionIcon"><i data-lucide="repeat-2"></i></div>
+                      <span th:text="${post.repostCount > 0 ? post.repostCount : ''}"></span>
+                    </button>
+                  </form>
+                  <form th:action="@{'/post/' + ${post.id} + '/like'}" method="post" class="actionForm">
+                    <button type="submit" class="actionBtn actionLike">
+                      <div class="actionIcon"><i data-lucide="heart"></i></div>
+                      <span th:text="${post.likeCount > 0 ? post.likeCount : ''}"></span>
+                    </button>
+                  </form>
+                  <div class="actionBtn actionViews">
+                    <div class="actionIcon"><i data-lucide="bar-chart-2"></i></div>
+                    <span th:text="${post.viewCount > 0 ? post.viewCount : ''}"></span>
+                  </div>
+                  <div class="actionBtnGroup">
+                    <form th:action="@{'/post/' + ${post.id} + '/bookmark'}" method="post" class="actionForm">
+                      <button type="submit" class="actionBtn actionBookmark">
+                        <div class="actionIcon"><i data-lucide="bookmark"></i></div>
+                      </button>
+                    </form>
+                    <button type="button" class="actionBtn actionShare">
+                      <div class="actionIcon"><i data-lucide="share"></i></div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </th:block>
+      </div>
+    </main>
+    <aside th:replace="~{layout :: rightPanel}"></aside>
+  </div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

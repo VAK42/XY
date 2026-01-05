@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${title} + ' / X'">X</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+  <nav th:fragment="sidebar" class="sidebar">
+    <div class="sidebarContent">
+      <a th:href="@{/}" class="logo">
+        <svg viewBox="0 0 24 24" class="logoIcon">
+          <path
+            d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z">
+          </path>
+        </svg>
+      </a>
+      <div class="navLinks">
+        <a th:href="@{/}" class="navLink" th:classappend="${pageTitle == 'Home'} ? 'active' : ''">
+          <i data-lucide="home"></i>
+          <span>Home</span>
+        </a>
+        <a th:href="@{/explore}" class="navLink" th:classappend="${pageTitle == 'Explore'} ? 'active' : ''">
+          <i data-lucide="search"></i>
+          <span>Explore</span>
+        </a>
+        <a th:href="@{/notifications}" class="navLink" th:classappend="${pageTitle == 'Notifications'} ? 'active' : ''">
+          <i data-lucide="bell"></i>
+          <span>Notifications</span>
+          <span th:if="${unreadNotifications != null and unreadNotifications > 0}" class="notificationBadge"
+            th:text="${unreadNotifications}"></span>
+        </a>
+        <a th:href="@{/messages}" class="navLink">
+          <i data-lucide="mail"></i>
+          <span>Messages</span>
+        </a>
+        <a th:href="@{/bookmarks}" class="navLink" th:classappend="${pageTitle == 'Bookmarks'} ? 'active' : ''">
+          <i data-lucide="bookmark"></i>
+          <span>Bookmarks</span>
+        </a>
+        <a th:href="@{/premium}" class="navLink">
+          <svg viewBox="0 0 24 24" class="premiumIcon">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z">
+            </path>
+          </svg>
+          <span>Premium</span>
+        </a>
+        <a th:href="@{'/' + ${currentUser.username}}" class="navLink">
+          <i data-lucide="user"></i>
+          <span>Profile</span>
+        </a>
+        <a th:href="@{/settings}" class="navLink" th:classappend="${pageTitle == 'Settings'} ? 'active' : ''">
+          <i data-lucide="more-horizontal"></i>
+          <span>More</span>
+        </a>
+      </div>
+      <button class="postButton" onclick="document.getElementById('postModal').showModal()">Post</button>
+      <div class="userMenu">
+        <img class="userAvatar" th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + currentUser.username}"
+          alt="Avatar">
+        <div class="userInfo">
+          <span class="userName" th:text="${currentUser.displayName}"></span>
+          <span class="userHandle" th:text="'@' + ${currentUser.username}"></span>
+        </div>
+        <form th:action="@{/logout}" method="post" class="logoutForm">
+          <button type="submit" class="logoutBtn" title="Log Out">
+            <i data-lucide="more-horizontal"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </nav>
+  <aside th:fragment="rightPanel" class="rightPanel">
+    <div class="searchBox">
+      <form th:action="@{/search}" method="get">
+        <i data-lucide="search" class="searchIcon"></i>
+        <input type="text" name="q" placeholder="Search" class="searchInput">
+      </form>
+    </div>
+    <div class="premiumCard">
+      <h3>Subscribe To Premium</h3>
+      <p>Subscribe To Unlock New Features And If Eligible, Receive A Share Of Ads Revenue.</p>
+      <button class="subscribeBtn">Subscribe</button>
+    </div>
+    <div class="trendingBox">
+      <h3 class="trendingTitle">What's Happening</h3>
+      <a href="/search?q=SpringBoot" class="trendingItem">
+        <span class="trendingCategory">Technology · Trending</span>
+        <span class="trendingTopic">#SpringBoot</span>
+        <span class="trendingCount">25.4K Posts</span>
+      </a>
+      <a href="/search?q=Java" class="trendingItem">
+        <span class="trendingCategory">Programming · Trending</span>
+        <span class="trendingTopic">Java 21</span>
+        <span class="trendingCount">18.2K Posts</span>
+      </a>
+      <a href="/search?q=AI" class="trendingItem">
+        <span class="trendingCategory">Technology · Trending</span>
+        <span class="trendingTopic">Artificial Intelligence</span>
+        <span class="trendingCount">142K Posts</span>
+      </a>
+      <a href="/search?q=Thymeleaf" class="trendingItem">
+        <span class="trendingCategory">Development · Trending</span>
+        <span class="trendingTopic">#Thymeleaf</span>
+        <span class="trendingCount">9.5K Posts</span>
+      </a>
+      <a href="/explore" class="showMore">Show More</a>
+    </div>
+    <div class="whoToFollow">
+      <h3 class="trendingTitle">Who To Follow</h3>
+      <div class="suggestedUser">
+        <img class="suggestedAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=elonmusk" alt="Avatar">
+        <div class="suggestedInfo">
+          <span class="suggestedName">Elon Musk <i data-lucide="badge-check" class="verifiedBadge"></i></span>
+          <span class="suggestedHandle">@elonmusk</span>
+        </div>
+        <button class="followBtnSmall">Follow</button>
+      </div>
+      <div class="suggestedUser">
+        <img class="suggestedAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=openai" alt="Avatar">
+        <div class="suggestedInfo">
+          <span class="suggestedName">OpenAI <i data-lucide="badge-check" class="verifiedBadge"></i></span>
+          <span class="suggestedHandle">@openai</span>
+        </div>
+        <button class="followBtnSmall">Follow</button>
+      </div>
+      <div class="suggestedUser">
+        <img class="suggestedAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=google" alt="Avatar">
+        <div class="suggestedInfo">
+          <span class="suggestedName">Google <i data-lucide="badge-check" class="verifiedBadge"></i></span>
+          <span class="suggestedHandle">@google</span>
+        </div>
+        <button class="followBtnSmall">Follow</button>
+      </div>
+      <a href="/explore" class="showMore">Show More</a>
+    </div>
+    <div class="footerLinks">
+      <a href="#">Terms Of Service</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Cookie Policy</a>
+      <a href="#">Accessibility</a>
+      <a href="#">Ads Info</a>
+      <span>© 2026 X Corp</span>
+    </div>
+  </aside>
+</body>
+
+</html>

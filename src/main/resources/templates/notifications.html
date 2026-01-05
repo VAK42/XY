@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head('Notifications')}"></head>
+
+<body>
+  <div class="appContainer">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="mainContent">
+      <header class="pageHeader">
+        <h1>Notifications</h1>
+        <button class="settingsBtn"><i data-lucide="settings"></i></button>
+      </header>
+      <div class="notificationTabs">
+        <button class="notificationTab active">All</button>
+        <button class="notificationTab">Verified</button>
+        <button class="notificationTab">Mentions</button>
+      </div>
+      <div class="notificationsList">
+        <div th:if="${#lists.isEmpty(notifications)}" class="emptyState">
+          <div class="emptyIcon"><i data-lucide="bell"></i></div>
+          <h3>Nothing To See Here — Yet</h3>
+          <p>From Likes To Reposts & A Whole Lot More, This Is Where All The Action Happens!</p>
+        </div>
+        <th:block th:each="notification : ${notifications}">
+          <div class="notificationItem" th:classappend="${!notification.read} ? 'unread' : ''">
+            <div class="notificationIconWrap" th:classappend="${notification.type.name()}">
+              <i
+                th:data-lucide="${notification.type.name() == 'LIKE'} ? 'heart' : (${notification.type.name() == 'REPOST'} ? 'repeat-2' : (${notification.type.name() == 'FOLLOW'} ? 'user' : 'message-circle'))"></i>
+            </div>
+            <div class="notificationContent">
+              <img th:if="${notification.relatedUser != null}" class="notificationAvatar"
+                th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + notification.relatedUser.username}"
+                alt="Avatar">
+              <div class="notificationBody">
+                <p class="notificationText">
+                  <a th:if="${notification.relatedUser != null}" th:href="@{'/' + ${notification.relatedUser.username}}"
+                    class="notificationUser" th:text="${notification.relatedUser.displayName}"></a>
+                  <span
+                    th:text="${notification.type.name() == 'LIKE'} ? ' Liked Your Post' : (${notification.type.name() == 'REPOST'} ? ' Reposted Your Post' : (${notification.type.name() == 'FOLLOW'} ? ' Followed You' : ' Replied To Your Post'))"></span>
+                </p>
+                <a th:if="${notification.relatedPost != null}" th:href="@{'/post/' + ${notification.relatedPost.id}}"
+                  class="notificationPreview"
+                  th:text="${#strings.abbreviate(notification.relatedPost.content, 100)}"></a>
+              </div>
+            </div>
+          </div>
+        </th:block>
+      </div>
+    </main>
+    <aside th:replace="~{layout :: rightPanel}"></aside>
+  </div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

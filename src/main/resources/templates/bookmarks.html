@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head('Bookmarks')}"></head>
+
+<body>
+  <div class="appContainer">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="mainContent">
+      <header class="pageHeader">
+        <div class="pageHeaderInfo">
+          <h1>Bookmarks</h1>
+          <span class="pageHeaderSub" th:text="'@' + ${currentUser.username}"></span>
+        </div>
+        <button class="headerMenuBtn"><i data-lucide="more-horizontal"></i></button>
+      </header>
+      <div class="feed">
+        <div th:if="${#lists.isEmpty(bookmarks)}" class="emptyState large">
+          <div class="emptyIcon"><i data-lucide="bookmark"></i></div>
+          <h3>Save Posts For Later</h3>
+          <p>Bookmark Posts To Easily Find Them Again In The Future.</p>
+        </div>
+        <th:block th:each="bookmark : ${bookmarks}">
+          <article class="postCard">
+            <div class="postMain">
+              <a th:href="@{'/' + ${bookmark.post.user.username}}" class="postAvatarLink">
+                <img class="postAvatar"
+                  th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + bookmark.post.user.username}"
+                  alt="Avatar">
+              </a>
+              <div class="postBody">
+                <div class="postHeader">
+                  <a th:href="@{'/' + ${bookmark.post.user.username}}" class="postAuthor">
+                    <span class="authorName" th:text="${bookmark.post.user.displayName}"></span>
+                    <i data-lucide="badge-check" class="verifiedBadge" th:if="${bookmark.post.user.verified}"></i>
+                    <span class="authorHandle" th:text="'@' + ${bookmark.post.user.username}"></span>
+                    <span class="dotSep">·</span>
+                    <span class="postTime" th:text="${#temporals.format(bookmark.post.createdAt, 'MMM d')}"></span>
+                  </a>
+                  <button class="moreBtn"><i data-lucide="more-horizontal"></i></button>
+                </div>
+                <a th:href="@{'/post/' + ${bookmark.post.id}}" class="postTextLink">
+                  <p class="postText" th:text="${bookmark.post.content}"></p>
+                </a>
+                <div class="postActions">
+                  <a th:href="@{'/post/' + ${bookmark.post.id}}" class="actionBtn actionReply">
+                    <div class="actionIcon"><i data-lucide="message-circle"></i></div>
+                    <span th:text="${bookmark.post.replyCount > 0 ? bookmark.post.replyCount : ''}"></span>
+                  </a>
+                  <form th:action="@{'/post/' + ${bookmark.post.id} + '/repost'}" method="post" class="actionForm">
+                    <button type="submit" class="actionBtn actionRepost">
+                      <div class="actionIcon"><i data-lucide="repeat-2"></i></div>
+                      <span th:text="${bookmark.post.repostCount > 0 ? bookmark.post.repostCount : ''}"></span>
+                    </button>
+                  </form>
+                  <form th:action="@{'/post/' + ${bookmark.post.id} + '/like'}" method="post" class="actionForm">
+                    <button type="submit" class="actionBtn actionLike">
+                      <div class="actionIcon"><i data-lucide="heart"></i></div>
+                      <span th:text="${bookmark.post.likeCount > 0 ? bookmark.post.likeCount : ''}"></span>
+                    </button>
+                  </form>
+                  <div class="actionBtn actionViews">
+                    <div class="actionIcon"><i data-lucide="bar-chart-2"></i></div>
+                    <span th:text="${bookmark.post.viewCount > 0 ? bookmark.post.viewCount : ''}"></span>
+                  </div>
+                  <div class="actionBtnGroup">
+                    <form th:action="@{'/post/' + ${bookmark.post.id} + '/bookmark'}" method="post" class="actionForm">
+                      <button type="submit" class="actionBtn actionBookmark active">
+                        <div class="actionIcon"><i data-lucide="bookmark"></i></div>
+                      </button>
+                    </form>
+                    <button type="button" class="actionBtn actionShare">
+                      <div class="actionIcon"><i data-lucide="share"></i></div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </th:block>
+      </div>
+    </main>
+    <aside th:replace="~{layout :: rightPanel}"></aside>
+  </div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

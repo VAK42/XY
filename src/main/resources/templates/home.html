@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head('Home')}"></head>
+
+<body>
+  <div class="appContainer">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="mainContent">
+      <header class="pageHeader">
+        <h1>Home</h1>
+      </header>
+      <div class="composeBox">
+        <form th:action="@{/post}" method="post" class="composeForm">
+          <div class="composeArea">
+            <img class="avatarCircle"
+              th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + currentUser.username}" alt="Avatar">
+            <textarea name="content" placeholder="What Is Happening?!" maxlength="280" required
+              class="composeInput"></textarea>
+          </div>
+          <div class="composeDivider"></div>
+          <div class="composeActions">
+            <div class="composeTools">
+              <button type="button" class="composeTool"><i data-lucide="image"></i></button>
+              <button type="button" class="composeTool"><i data-lucide="smile"></i></button>
+              <button type="button" class="composeTool"><i data-lucide="calendar"></i></button>
+              <button type="button" class="composeTool"><i data-lucide="map-pin"></i></button>
+            </div>
+            <div class="composeRight">
+              <div class="charProgress"><svg viewBox="0 0 20 20">
+                  <circle class="charBg" cx="10" cy="10" r="9"></circle>
+                  <circle class="charFill" cx="10" cy="10" r="9"></circle>
+                </svg></div>
+              <div class="composeDividerV"></div>
+              <button type="button" class="addThreadBtn"><i data-lucide="plus"></i></button>
+              <button type="submit" class="composeButton">Post</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="feedTabs">
+        <button class="feedTab active">For You</button>
+        <button class="feedTab">Following</button>
+      </div>
+      <div class="feed">
+        <div th:if="${#lists.isEmpty(posts)}" class="emptyState">
+          <div class="emptyIcon"><i data-lucide="message-square"></i></div>
+          <h3>Welcome To X!</h3>
+          <p>This Is The Best Place To See What's Happening In Your World. Find Some People And Topics To Follow Now.
+          </p>
+          <a th:href="@{/explore}" class="emptyBtn">Let's Go!</a>
+        </div>
+        <th:block th:each="post : ${posts}">
+          <article class="postCard">
+            <div class="postRepostInfo" th:if="${post.repostOf != null}">
+              <i data-lucide="repeat-2" class="repostInfoIcon"></i>
+              <span th:text="${post.user.displayName + ' Reposted'}"></span>
+            </div>
+            <div class="postMain">
+              <a th:href="@{'/' + ${post.user.username}}" class="postAvatarLink">
+                <img class="postAvatar"
+                  th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + post.user.username}" alt="Avatar">
+              </a>
+              <div class="postBody">
+                <div class="postHeader">
+                  <a th:href="@{'/' + ${post.user.username}}" class="postAuthor">
+                    <span class="authorName" th:text="${post.user.displayName}"></span>
+                    <i data-lucide="badge-check" class="verifiedBadge" th:if="${post.user.verified}"></i>
+                    <span class="authorHandle" th:text="'@' + ${post.user.username}"></span>
+                    <span class="dotSep">·</span>
+                    <span class="postTime" th:text="${#temporals.format(post.createdAt, 'MMM d')}"></span>
+                  </a>
+                  <button class="moreBtn"><i data-lucide="more-horizontal"></i></button>
+                </div>
+                <a th:href="@{'/post/' + ${post.id}}" class="postTextLink">
+                  <p class="postText" th:text="${post.content}"></p>
+                </a>
+                <div class="postActions">
+                  <a th:href="@{'/post/' + ${post.id}}" class="actionBtn actionReply">
+                    <div class="actionIcon"><i data-lucide="message-circle"></i></div>
+                    <span th:text="${post.replyCount > 0 ? post.replyCount : ''}"></span>
+                  </a>
+                  <form th:action="@{'/post/' + ${post.id} + '/repost'}" method="post" class="actionForm">
+                    <button type="submit" class="actionBtn actionRepost">
+                      <div class="actionIcon"><i data-lucide="repeat-2"></i></div>
+                      <span th:text="${post.repostCount > 0 ? post.repostCount : ''}"></span>
+                    </button>
+                  </form>
+                  <form th:action="@{'/post/' + ${post.id} + '/like'}" method="post" class="actionForm">
+                    <button type="submit" class="actionBtn actionLike">
+                      <div class="actionIcon"><i data-lucide="heart"></i></div>
+                      <span th:text="${post.likeCount > 0 ? post.likeCount : ''}"></span>
+                    </button>
+                  </form>
+                  <div class="actionBtn actionViews">
+                    <div class="actionIcon"><i data-lucide="bar-chart-2"></i></div>
+                    <span th:text="${post.viewCount > 0 ? post.viewCount : ''}"></span>
+                  </div>
+                  <div class="actionBtnGroup">
+                    <form th:action="@{'/post/' + ${post.id} + '/bookmark'}" method="post" class="actionForm">
+                      <button type="submit" class="actionBtn actionBookmark">
+                        <div class="actionIcon"><i data-lucide="bookmark"></i></div>
+                      </button>
+                    </form>
+                    <button type="button" class="actionBtn actionShare">
+                      <div class="actionIcon"><i data-lucide="share"></i></div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </th:block>
+      </div>
+    </main>
+    <aside th:replace="~{layout :: rightPanel}"></aside>
+  </div>
+  <dialog id="postModal" class="postModal">
+    <div class="modalContent">
+      <div class="modalHeader">
+        <button class="closeModal" onclick="document.getElementById('postModal').close()"><i
+            data-lucide="x"></i></button>
+        <button class="draftBtn">Drafts</button>
+      </div>
+      <form th:action="@{/post}" method="post" class="modalComposeForm">
+        <div class="modalComposeArea">
+          <img class="avatarCircle"
+            th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + currentUser.username}" alt="Avatar">
+          <div class="modalTextArea">
+            <textarea name="content" placeholder="What Is Happening?!" maxlength="280" required
+              class="modalComposeInput"></textarea>
+            <button type="button" class="replySettingBtn"><i data-lucide="globe"></i> Everyone Can Reply</button>
+          </div>
+        </div>
+        <div class="modalComposeActions">
+          <div class="composeTools">
+            <button type="button" class="composeTool"><i data-lucide="image"></i></button>
+            <button type="button" class="composeTool"><i data-lucide="file-video"></i></button>
+            <button type="button" class="composeTool"><i data-lucide="bar-chart-horizontal"></i></button>
+            <button type="button" class="composeTool"><i data-lucide="smile"></i></button>
+            <button type="button" class="composeTool"><i data-lucide="calendar"></i></button>
+            <button type="button" class="composeTool"><i data-lucide="map-pin"></i></button>
+          </div>
+          <button type="submit" class="composeButton">Post</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

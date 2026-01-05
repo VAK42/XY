@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head('Settings')}"></head>
+
+<body>
+  <div class="appContainer">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="mainContent">
+      <header class="pageHeader withBack">
+        <a href="javascript:history.back()" class="backBtn"><i data-lucide="arrow-left"></i></a>
+        <h1>Settings</h1>
+      </header>
+      <div class="settingsContainer">
+        <form th:action="@{/settings}" method="post" class="settingsForm">
+          <div class="settingsSection">
+            <h2>Profile Information</h2>
+            <div class="settingsField">
+              <label for="displayName">Display Name</label>
+              <input type="text" id="displayName" name="displayName" th:value="${currentUser.displayName}"
+                maxlength="50" class="settingsInput">
+            </div>
+            <div class="settingsField">
+              <label for="bio">Bio</label>
+              <textarea id="bio" name="bio" th:text="${currentUser.bio}" maxlength="160" rows="3"
+                class="settingsTextarea"></textarea>
+            </div>
+            <div class="settingsField">
+              <label for="location">Location</label>
+              <input type="text" id="location" name="location" th:value="${currentUser.location}" maxlength="30"
+                class="settingsInput">
+            </div>
+            <div class="settingsField">
+              <label for="website">Website</label>
+              <input type="url" id="website" name="website" th:value="${currentUser.website}" class="settingsInput">
+            </div>
+          </div>
+          <button type="submit" class="settingsSaveBtn">Save</button>
+        </form>
+      </div>
+    </main>
+    <aside th:replace="~{layout :: rightPanel}"></aside>
+  </div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

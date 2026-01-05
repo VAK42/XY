@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head(${pageTitle})}"></head>
+
+<body>
+  <div class="appContainer">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="mainContent">
+      <header class="pageHeader withBack">
+        <a href="javascript:history.back()" class="backBtn"><i data-lucide="arrow-left"></i></a>
+        <h1>Post</h1>
+      </header>
+      <div class="postDetailCard">
+        <div class="postDetailHeader">
+          <a th:href="@{'/' + ${post.user.username}}" class="postDetailAvatarLink">
+            <img class="postDetailAvatar"
+              th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + post.user.username}" alt="Avatar">
+          </a>
+          <div class="postDetailAuthor">
+            <a th:href="@{'/' + ${post.user.username}}" class="postDetailName">
+              <span th:text="${post.user.displayName}"></span>
+              <i data-lucide="badge-check" class="verifiedBadge" th:if="${post.user.verified}"></i>
+            </a>
+            <span class="postDetailHandle" th:text="'@' + ${post.user.username}"></span>
+          </div>
+          <button class="moreBtn"><i data-lucide="more-horizontal"></i></button>
+        </div>
+        <div class="postDetailContent">
+          <p th:text="${post.content}"></p>
+        </div>
+        <div class="postDetailTime">
+          <span th:text="${#temporals.format(post.createdAt, 'h:mm a')}"></span>
+          <span class="timeDot">·</span>
+          <span th:text="${#temporals.format(post.createdAt, 'MMM d, yyyy')}"></span>
+          <span class="timeDot">·</span>
+          <span><strong th:text="${post.viewCount}"></strong> Views</span>
+        </div>
+        <div class="postDetailStats">
+          <a href="#" class="postDetailStat"><strong th:text="${post.repostCount}"></strong> Reposts</a>
+          <a href="#" class="postDetailStat"><strong th:text="${post.likeCount}"></strong> Likes</a>
+          <a href="#" class="postDetailStat"><strong th:text="${post.replyCount}"></strong> Replies</a>
+        </div>
+        <div class="postDetailActions">
+          <form th:action="@{'/post/' + ${post.id} + '/repost'}" method="post" class="actionForm">
+            <button type="submit" class="detailActionBtn actionRepost"><i data-lucide="repeat-2"></i></button>
+          </form>
+          <form th:action="@{'/post/' + ${post.id} + '/like'}" method="post" class="actionForm">
+            <button type="submit" class="detailActionBtn actionLike" th:classappend="${isLiked} ? 'active' : ''"><i
+                data-lucide="heart"></i></button>
+          </form>
+          <form th:action="@{'/post/' + ${post.id} + '/bookmark'}" method="post" class="actionForm">
+            <button type="submit" class="detailActionBtn actionBookmark"
+              th:classappend="${isBookmarked} ? 'active' : ''"><i data-lucide="bookmark"></i></button>
+          </form>
+          <button type="button" class="detailActionBtn"><i data-lucide="share"></i></button>
+        </div>
+      </div>
+      <div class="replyCompose">
+        <form th:action="@{'/post/' + ${post.id} + '/reply'}" method="post" class="replyForm">
+          <img class="replyAvatar" th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + currentUser.username}"
+            alt="Avatar">
+          <div class="replyInputWrap">
+            <textarea name="content" placeholder="Post Your Reply" maxlength="280" required
+              class="replyInput"></textarea>
+            <button type="submit" class="replyBtn">Reply</button>
+          </div>
+        </form>
+      </div>
+      <div class="repliesSection">
+        <th:block th:each="reply : ${replies}">
+          <article class="postCard replyCard">
+            <div class="postMain">
+              <a th:href="@{'/' + ${reply.user.username}}" class="postAvatarLink">
+                <img class="postAvatar"
+                  th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + reply.user.username}" alt="Avatar">
+              </a>
+              <div class="postBody">
+                <div class="postHeader">
+                  <a th:href="@{'/' + ${reply.user.username}}" class="postAuthor">
+                    <span class="authorName" th:text="${reply.user.displayName}"></span>
+                    <i data-lucide="badge-check" class="verifiedBadge" th:if="${reply.user.verified}"></i>
+                    <span class="authorHandle" th:text="'@' + ${reply.user.username}"></span>
+                    <span class="dotSep">·</span>
+                    <span class="postTime" th:text="${#temporals.format(reply.createdAt, 'MMM d')}"></span>
+                  </a>
+                  <button class="moreBtn"><i data-lucide="more-horizontal"></i></button>
+                </div>
+                <p class="replyingTo">Replying To <a th:href="@{'/' + ${post.user.username}}"
+                    th:text="'@' + ${post.user.username}"></a></p>
+                <p class="postText" th:text="${reply.content}"></p>
+                <div class="postActions">
+                  <a th:href="@{'/post/' + ${reply.id}}" class="actionBtn actionReply">
+                    <div class="actionIcon"><i data-lucide="message-circle"></i></div>
+                    <span th:text="${reply.replyCount > 0 ? reply.replyCount : ''}"></span>
+                  </a>
+                  <form th:action="@{'/post/' + ${reply.id} + '/repost'}" method="post" class="actionForm">
+                    <button type="submit" class="actionBtn actionRepost">
+                      <div class="actionIcon"><i data-lucide="repeat-2"></i></div>
+                      <span th:text="${reply.repostCount > 0 ? reply.repostCount : ''}"></span>
+                    </button>
+                  </form>
+                  <form th:action="@{'/post/' + ${reply.id} + '/like'}" method="post" class="actionForm">
+                    <button type="submit" class="actionBtn actionLike">
+                      <div class="actionIcon"><i data-lucide="heart"></i></div>
+                      <span th:text="${reply.likeCount > 0 ? reply.likeCount : ''}"></span>
+                    </button>
+                  </form>
+                  <div class="actionBtn actionViews">
+                    <div class="actionIcon"><i data-lucide="bar-chart-2"></i></div>
+                    <span th:text="${reply.viewCount > 0 ? reply.viewCount : ''}"></span>
+                  </div>
+                  <div class="actionBtnGroup">
+                    <form th:action="@{'/post/' + ${reply.id} + '/bookmark'}" method="post" class="actionForm">
+                      <button type="submit" class="actionBtn actionBookmark">
+                        <div class="actionIcon"><i data-lucide="bookmark"></i></div>
+                      </button>
+                    </form>
+                    <button type="button" class="actionBtn actionShare">
+                      <div class="actionIcon"><i data-lucide="share"></i></div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </th:block>
+      </div>
+    </main>
+    <aside th:replace="~{layout :: rightPanel}"></aside>
+  </div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

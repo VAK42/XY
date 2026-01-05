@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head('Search')}"></head>
+
+<body>
+  <div class="appContainer">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="mainContent">
+      <header class="exploreHeader">
+        <form th:action="@{/search}" method="get" class="exploreSearch">
+          <i data-lucide="search" class="exploreSearchIcon"></i>
+          <input type="text" name="q" th:value="${query}" placeholder="Search" class="exploreSearchInput">
+          <input type="hidden" name="type" th:value="${type}">
+        </form>
+        <button class="settingsBtn"><i data-lucide="settings"></i></button>
+      </header>
+      <div class="exploreTabs">
+        <a th:href="@{/search(q=${query},type='posts')}" class="exploreTab"
+          th:classappend="${type == 'posts'} ? 'active' : ''">Top</a>
+        <a th:href="@{/search(q=${query},type='posts')}" class="exploreTab"
+          th:classappend="${type == null} ? 'active' : ''">Latest</a>
+        <a th:href="@{/search(q=${query},type='users')}" class="exploreTab"
+          th:classappend="${type == 'users'} ? 'active' : ''">People</a>
+        <a class="exploreTab">Media</a>
+        <a class="exploreTab">Lists</a>
+      </div>
+      <div class="feed" th:if="${type == 'posts' or type == null}">
+        <div th:if="${#lists.isEmpty(posts)}" class="emptyState">
+          <h3>No Results Found</h3>
+          <p>Try Searching For Something Else.</p>
+        </div>
+        <th:block th:each="post : ${posts}">
+          <article class="postCard">
+            <div class="postMain">
+              <a th:href="@{'/' + ${post.user.username}}" class="postAvatarLink">
+                <img class="postAvatar"
+                  th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + post.user.username}" alt="Avatar">
+              </a>
+              <div class="postBody">
+                <div class="postHeader">
+                  <a th:href="@{'/' + ${post.user.username}}" class="postAuthor">
+                    <span class="authorName" th:text="${post.user.displayName}"></span>
+                    <i data-lucide="badge-check" class="verifiedBadge" th:if="${post.user.verified}"></i>
+                    <span class="authorHandle" th:text="'@' + ${post.user.username}"></span>
+                    <span class="dotSep">·</span>
+                    <span class="postTime" th:text="${#temporals.format(post.createdAt, 'MMM d')}"></span>
+                  </a>
+                </div>
+                <a th:href="@{'/post/' + ${post.id}}" class="postTextLink">
+                  <p class="postText" th:text="${post.content}"></p>
+                </a>
+                <div class="postActions">
+                  <a th:href="@{'/post/' + ${post.id}}" class="actionBtn actionReply">
+                    <div class="actionIcon"><i data-lucide="message-circle"></i></div>
+                    <span th:text="${post.replyCount > 0 ? post.replyCount : ''}"></span>
+                  </a>
+                  <form th:action="@{'/post/' + ${post.id} + '/repost'}" method="post" class="actionForm">
+                    <button type="submit" class="actionBtn actionRepost">
+                      <div class="actionIcon"><i data-lucide="repeat-2"></i></div>
+                    </button>
+                  </form>
+                  <form th:action="@{'/post/' + ${post.id} + '/like'}" method="post" class="actionForm">
+                    <button type="submit" class="actionBtn actionLike">
+                      <div class="actionIcon"><i data-lucide="heart"></i></div>
+                      <span th:text="${post.likeCount > 0 ? post.likeCount : ''}"></span>
+                    </button>
+                  </form>
+                  <div class="actionBtn actionViews">
+                    <div class="actionIcon"><i data-lucide="bar-chart-2"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </th:block>
+      </div>
+      <div class="usersList" th:if="${type == 'users'}">
+        <div th:if="${#lists.isEmpty(users)}" class="emptyState">
+          <h3>No People Found</h3>
+          <p>Try Searching For Something Else.</p>
+        </div>
+        <th:block th:each="user : ${users}">
+          <div class="userCard">
+            <a th:href="@{'/' + ${user.username}}" class="userCardAvatarLink">
+              <img class="userCardAvatar" th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user.username}"
+                alt="Avatar">
+            </a>
+            <div class="userCardBody">
+              <div class="userCardHeader">
+                <a th:href="@{'/' + ${user.username}}" class="userCardNameLink">
+                  <span class="userCardName" th:text="${user.displayName}"></span>
+                  <i data-lucide="badge-check" class="verifiedBadge" th:if="${user.verified}"></i>
+                </a>
+                <button class="followBtnSmall">Follow</button>
+              </div>
+              <span class="userCardHandle" th:text="'@' + ${user.username}"></span>
+              <p th:if="${user.bio}" class="userCardBio" th:text="${user.bio}"></p>
+            </div>
+          </div>
+        </th:block>
+      </div>
+    </main>
+    <aside th:replace="~{layout :: rightPanel}"></aside>
+  </div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

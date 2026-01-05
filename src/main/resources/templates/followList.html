@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head(${listType + ' @' + profileUser.username})}"></head>
+
+<body>
+  <div class="appContainer">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="mainContent">
+      <header class="profilePageHeader">
+        <a href="javascript:history.back()" class="backBtn"><i data-lucide="arrow-left"></i></a>
+        <div class="profilePageHeaderInfo">
+          <h1 th:text="${profileUser.displayName}"></h1>
+          <span th:text="'@' + ${profileUser.username}"></span>
+        </div>
+      </header>
+      <div class="followListTabs">
+        <a th:href="@{'/' + ${profileUser.username} + '/followers'}" class="followListTab"
+          th:classappend="${listType == 'Followers'} ? 'active' : ''">Followers</a>
+        <a th:href="@{'/' + ${profileUser.username} + '/following'}" class="followListTab"
+          th:classappend="${listType == 'Following'} ? 'active' : ''">Following</a>
+      </div>
+      <div class="usersList">
+        <div th:if="${#lists.isEmpty(users)}" class="emptyState">
+          <h3 th:text="${listType == 'Followers'} ? 'No Followers Yet' : 'Not Following Anyone'"></h3>
+          <p
+            th:text="${listType == 'Followers'} ? 'When Someone Follows This Account, They Will Show Up Here.' : 'When This Account Follows Someone, They Will Show Up Here.'">
+          </p>
+        </div>
+        <th:block th:each="user : ${users}">
+          <div class="userCard">
+            <a th:href="@{'/' + ${user.username}}" class="userCardAvatarLink">
+              <img class="userCardAvatar" th:src="${'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user.username}"
+                alt="Avatar">
+            </a>
+            <div class="userCardBody">
+              <div class="userCardHeader">
+                <a th:href="@{'/' + ${user.username}}" class="userCardNameLink">
+                  <span class="userCardName" th:text="${user.displayName}"></span>
+                  <i data-lucide="badge-check" class="verifiedBadge" th:if="${user.verified}"></i>
+                </a>
+                <button class="followBtnSmall">Follow</button>
+              </div>
+              <span class="userCardHandle" th:text="'@' + ${user.username}"></span>
+              <p th:if="${user.bio}" class="userCardBio" th:text="${user.bio}"></p>
+            </div>
+          </div>
+        </th:block>
+      </div>
+    </main>
+    <aside th:replace="~{layout :: rightPanel}"></aside>
+  </div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

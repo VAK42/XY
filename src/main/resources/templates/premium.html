@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head('Premium')}"></head>
+
+<body>
+  <div class="appContainer">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="mainContent">
+      <header class="pageHeader">
+        <h1>Premium</h1>
+      </header>
+      <div class="premiumPage">
+        <div class="premiumHero">
+          <svg viewBox="0 0 24 24" class="premiumHeroLogo">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z">
+            </path>
+          </svg>
+          <h1>Upgrade To Premium</h1>
+          <p>Enjoy An Enhanced Experience, Exclusive Creator Tools, Top-tier Verification & Security!</p>
+        </div>
+        <div class="premiumPlans">
+          <div class="premiumPlan">
+            <h3>Basic</h3>
+            <div class="planPrice"><span class="priceAmount">$3</span><span class="priceUnit">/Month</span></div>
+            <ul class="planFeatures">
+              <li><i data-lucide="check"></i> Small Reply Boost</li>
+              <li><i data-lucide="check"></i> Encrypted Direct Messages</li>
+              <li><i data-lucide="check"></i> Bookmark Folders</li>
+              <li><i data-lucide="check"></i> Highlights Tab</li>
+              <li><i data-lucide="check"></i> Edit Post</li>
+              <li><i data-lucide="check"></i> Longer Posts</li>
+            </ul>
+            <button class="planBtn">Subscribe</button>
+          </div>
+          <div class="premiumPlan featured">
+            <div class="planBadge">Most Popular</div>
+            <h3>Premium</h3>
+            <div class="planPrice"><span class="priceAmount">$8</span><span class="priceUnit">/Month</span></div>
+            <ul class="planFeatures">
+              <li><i data-lucide="check"></i> Everything In Basic</li>
+              <li><i data-lucide="check"></i> Half Ads In For You & Following</li>
+              <li><i data-lucide="check"></i> Larger Reply Boost</li>
+              <li><i data-lucide="check"></i> Get Paid To Post</li>
+              <li><i data-lucide="check"></i> Checkmark</li>
+              <li><i data-lucide="check"></i> Grok AI Assistant</li>
+              <li><i data-lucide="check"></i> X Pro</li>
+              <li><i data-lucide="check"></i> Analytics</li>
+              <li><i data-lucide="check"></i> Media Studio</li>
+            </ul>
+            <button class="planBtn featured">Subscribe</button>
+          </div>
+          <div class="premiumPlan">
+            <h3>Premium+</h3>
+            <div class="planPrice"><span class="priceAmount">$16</span><span class="priceUnit">/Month</span></div>
+            <ul class="planFeatures">
+              <li><i data-lucide="check"></i> Everything In Premium</li>
+              <li><i data-lucide="check"></i> Fully Ad-free</li>
+              <li><i data-lucide="check"></i> Largest Reply Boost</li>
+              <li><i data-lucide="check"></i> Write Articles</li>
+            </ul>
+            <button class="planBtn">Subscribe</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    <aside th:replace="~{layout :: rightPanel}"></aside>
+  </div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head('Messages')}"></head>
+
+<body>
+  <div class="appContainer">
+    <nav th:replace="~{layout :: sidebar}"></nav>
+    <main class="mainContent messagesPage">
+      <header class="pageHeader">
+        <h1>Messages</h1>
+        <div class="headerActions">
+          <button class="headerActionBtn"><i data-lucide="settings"></i></button>
+          <button class="headerActionBtn"><i data-lucide="mail-plus"></i></button>
+        </div>
+      </header>
+      <div class="messagesContent">
+        <div class="messagesWelcome">
+          <h2>Welcome To Your Inbox!</h2>
+          <p>Drop A Line, Share Posts & More With Private Conversations Between You & Others On X!</p>
+          <button class="writeMessageBtn">Write A Message</button>
+        </div>
+      </div>
+    </main>
+    <div class="messagesDetail">
+      <div class="selectConversation">
+        <h2>Select A Message</h2>
+        <p>Choose From Your Existing Conversations, Start A New One, Or Just Keep Swimming!</p>
+        <button class="newMessageBtn">New Message</button>
+      </div>
+    </div>
+  </div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>lucide.createIcons();</script>
+</body>
+
+</html>
